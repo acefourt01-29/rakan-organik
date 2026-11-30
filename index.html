@@ -210,6 +210,7 @@
   .p-actions select, .p-actions input{width:100%; padding:12px 14px; border:1px solid var(--line-on-dark); border-radius:2px; background:var(--bg); color:var(--ink); font-family:'Work Sans'; font-size:0.9rem; color-scheme:dark;}
   .p-actions .add-cart{grid-column:1/-1; background:var(--ink); color:var(--bg); border:none; padding:14px 20px; border-radius:2px; font-size:0.84rem; letter-spacing:0.02em; text-transform:uppercase; font-weight:600; transition:background 0.25s ease;}
   .p-actions .add-cart:hover{background:var(--paper);}
+  .p-actions .add-cart:disabled{opacity:0.45; cursor:not-allowed; background:var(--ink);}
   .merch-info.one{grid-template-columns:1fr;}
   .group-head{display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; padding-bottom:14px; margin-bottom:22px; border-bottom:1px solid var(--line-on-dark);}
   .group-head h3{font-size:1.5rem; letter-spacing:0.02em;}
@@ -358,7 +359,7 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span class="mono">ROC UiTM Ultra Edition · Pre Order Kini Dibuka</span></div>
+      <div class="eyebrow"><span class="mono" id="heroEyebrow">ROC UiTM Ultra Edition · Pre Order Kini Dibuka</span></div>
       <h1 class="headline">Bukan pasal destinasi. Tapi keputusan untuk terus jalan.</h1>
       <p class="hero-sub">Rakan Organik Club — komuniti rakan trail &amp; hiking. Sertai kami untuk aktiviti mendaki gunung, running, dan camping akan datang.</p>
       <div class="hero-actions">
@@ -535,6 +536,13 @@
 
   const ROC_WHATSAPP_NUMBER = "60132218468";
 
+  /* TARIKH TERAKHIR PRE ORDER (termasuk hari ini, waktu Malaysia).
+     Mulai hari berikutnya, pre order auto ditutup — butang tempah dilumpuhkan.
+     Tukar tarikh ini (YYYY-MM-DD) kalau nak lanjut / buka semula. */
+  const PREORDER_LAST_DAY = "2026-11-30";
+  const isPreorderClosed = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }) > PREORDER_LAST_DAY;
+  const isPreorderProduct = p => p.group !== 'ready';   // lain-lain selain 'ready' = Pre Order
+
   const DELIVERY_INFO = {
     "Self Collect Kg. Jawa": { label: "Self Collect — Kg. Jawa", fee: 0 },
     "Self Collect Eco Ardence": { label: "Self Collect — Eco Ardence", fee: 0 },
@@ -679,6 +687,7 @@
   const gridReady = document.getElementById('gridReady');
   const gridPre = document.getElementById('gridPre');
   PRODUCTS.forEach(p => {
+    const closed = isPreorderClosed() && isPreorderProduct(p);
     const card = document.createElement('article');
     card.className = 'product-card';
     const multi = p.images.length > 1;
@@ -696,7 +705,7 @@
         ${arrows}${dots}
       </div>
       <div class="p-body">
-        <span class="tag mono">${esc(p.tag || '')}</span>
+        <span class="tag mono">${closed ? 'Pre Order Ditutup' : esc(p.tag || '')}</span>
         <h3>${esc(p.name)}</h3>
         <div class="p-price">${rm2(p.price)} / ${esc(p.unit)}</div>
         ${p.desc ? `<p class="p-desc">${esc(p.desc)}</p>` : ''}
@@ -704,15 +713,15 @@
         ${p.promo ? `<p class="p-note" style="color:var(--ink);">★ ${esc(p.promo)}</p>` : ''}
         ${p.stock != null && !p.hideStock ? `<p class="p-note" style="color:var(--ink);">Baki stok: ${typeof p.stock === 'number' ? `${p.stock} ${esc(p.unit)}` : Object.entries(p.stock).map(([k, n]) => `${esc(k)} × ${n}`).join(' · ')}</p>` : ''}
         ${chart}
-        <div class="p-actions${hasVar ? '' : ' no-variant'}">
+        ${closed ? `<div class="p-actions no-variant"><button type="button" class="add-cart" disabled>Pre Order Ditutup</button></div>` : `<div class="p-actions${hasVar ? '' : ' no-variant'}">
           ${hasVar ? `<select class="sel-variant" aria-label="${esc(p.variantLabel || 'Pilihan')}">${opts}</select>` : ''}
           <input type="number" class="sel-qty" min="1" value="1" aria-label="Kuantiti">
           <button type="button" class="add-cart">Tambah ke Troli</button>
-        </div>
+        </div>`}
       </div>`;
     (p.group === 'ready' ? gridReady : gridPre).appendChild(card);   // group: 'ready' = Ready Stock, lain-lain = Pre Order
     const vSel = card.querySelector('.sel-variant'), qInp = card.querySelector('.sel-qty');
-    if (p.stock != null) {
+    if (p.stock != null && qInp) {
       const sync = () => { qInp.max = stockOf(p, vSel ? vSel.value : ''); };
       if (vSel) vSel.addEventListener('change', sync);
       sync();
@@ -737,6 +746,7 @@
 
     // tambah ke troli
     card.querySelector('.add-cart').addEventListener('click', () => {
+      if (isPreorderProduct(p) && isPreorderClosed()) { showToast('Pre order telah ditutup'); return; }
       const vEl = card.querySelector('.sel-variant');
       const variant = vEl ? vEl.value : '';
       let qty = parseInt(card.querySelector('.sel-qty').value, 10);
@@ -752,6 +762,14 @@
       showToast(`${p.name}${variant ? ' (' + variant + ')' : ''} ditambah ke troli${extra}`);
     });
   });
+
+  // pre order ditutup: kemas kini teks
+  if (isPreorderClosed()) {
+    const gp = document.querySelector('#groupPre .group-head p');
+    if (gp) gp.textContent = 'Pre order telah ditutup. Terima kasih atas sokongan!';
+    const he = document.getElementById('heroEyebrow');
+    if (he) he.textContent = 'ROC UiTM Ultra Edition · Pre Order Ditutup';
+  }
 
   // sorok kumpulan yang kosong
   [['groupReady', 'gridReady'], ['groupPre', 'gridPre']].forEach(([g, c]) => {
@@ -914,6 +932,12 @@
     if (!cart.length) {
       alert('Troli kosong. Sila tambah sekurang-kurangnya satu product dahulu.');
       document.getElementById('merch').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (isPreorderClosed() && cart.some(c => isPreorderProduct(getProduct(c.pid)))) {
+      for (let i = cart.length - 1; i >= 0; i--) if (isPreorderProduct(getProduct(cart[i].pid))) cart.splice(i, 1);
+      renderCart();
+      alert('Maaf, pre order jersi UiTM Ultra telah ditutup. Item pre order dikeluarkan dari troli anda.');
       return;
     }
     const nama = document.getElementById('fname').value;
