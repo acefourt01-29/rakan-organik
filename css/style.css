@@ -303,6 +303,8 @@
   .hud .cell .k{font-size:0.62rem; color:var(--gray); text-transform:uppercase; font-family:'IBM Plex Mono';}
   .hud .cell .v{font-size:0.86rem; font-family:'IBM Plex Mono';}
   .trip-card p.desc{font-size:0.88rem; color:var(--gray); margin-bottom:16px;}
+  .trip-detail-label{color:var(--ink);}
+  .trip-actions{display:flex; flex-wrap:wrap; gap:8px;}
   .trip-follow{
     background:var(--bg-deep); padding:34px 28px; display:flex; flex-direction:column; justify-content:center; gap:10px;
   }
@@ -358,10 +360,32 @@
 .p-actions .add-cart:disabled{background:var(--gray-dark); color:var(--ink);}
 .submit-btn{background:var(--accent); color:var(--accent-ink);}
 .submit-btn:hover{background:#d9f86a;}
-.next-up{display:inline-flex; align-items:center; gap:10px; margin:36px 0 0; padding:9px 14px; border:1px solid var(--accent); color:var(--ink); font-size:0.78rem; text-decoration:none;}
-.next-up[hidden]{display:none;}
+.next-up{display:inline-flex; align-items:center; gap:8px; width:min(100%, 46rem); height:52px; margin:36px 0 0; padding:0 10px; border:1px solid var(--accent); color:var(--ink); font-size:0.78rem; vertical-align:top;}
+.next-up[hidden], .next-up-controls[hidden]{display:none;}
 .next-up b{color:var(--accent-text); font-weight:600; letter-spacing:0.08em; text-transform:uppercase; font-size:0.66rem;}
-.next-up:hover{background:rgba(198,244,50,0.14);}
+.next-up:hover{background:color-mix(in srgb, var(--accent) 14%, transparent);}
+.next-up-link{position:relative; align-self:stretch; flex:1; min-width:0; overflow:hidden;}
+.next-up-link:focus-visible{outline-offset:-3px;}
+.next-up-item{position:absolute; inset:0; display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-content:center; align-items:center; gap:0 8px; text-align:left; white-space:nowrap;}
+.next-up-name, .next-up-when{overflow:hidden; text-overflow:ellipsis;}
+.next-up-entering{animation:next-up-enter 400ms ease both;}
+.next-up-leaving{animation:next-up-leave 400ms ease both; pointer-events:none;}
+@keyframes next-up-enter{from{transform:translateY(100%); opacity:0;} to{transform:translateY(0); opacity:1;}}
+@keyframes next-up-leave{from{transform:translateY(0); opacity:1;} to{transform:translateY(-100%); opacity:0;}}
+.next-up-controls{display:flex; align-items:center; gap:4px;}
+.next-up-count{margin-right:3px; font-size:0.68rem;}
+.next-up-controls button{width:28px; height:30px; padding:0; border:1px solid var(--line-on-dark); background:transparent; color:var(--accent-text); font-size:0.65rem;}
+.next-up-controls button:hover{border-color:var(--accent);}
+.next-up-announcement{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+@media (max-width:640px){
+  .next-up-item{grid-template-columns:auto minmax(0, 1fr);}
+  .next-up-when{grid-column:1 / -1; font-size:0.68rem;}
+}
+@media (prefers-reduced-motion:reduce){
+  .next-up-entering, .next-up-leaving{animation:none !important;}
+  .next-up-leaving{display:none;}
+}
+.trip-card[id^="activity-"]{scroll-margin-top:6rem;}
 .trip-head{display:flex; align-items:center; gap:16px; margin-bottom:18px;}
 .date-block{flex:0 0 auto; min-width:64px; text-align:center; background:var(--accent); color:var(--accent-ink); padding:8px 10px; line-height:1;}
 .date-block .d{font-family:'Anton',sans-serif; font-size:1.7rem; display:block;}
@@ -370,6 +394,8 @@
 .trip-head .tag{margin:0 0 6px;}
 .trip-cta{display:inline-block; border:1px solid var(--line-on-dark); color:var(--ink); padding:10px 16px; font-size:0.74rem; letter-spacing:0.06em; text-transform:uppercase; text-decoration:none; font-family:'IBM Plex Mono',monospace;}
 .trip-cta:hover{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+.trip-cta.trip-map{display:inline-flex; align-items:center; gap:8px; border-color:var(--accent);}
+.trip-map svg{flex:none;}
 .copy-btn{margin-left:10px; border:1px solid var(--line-on-light); background:transparent; padding:3px 10px; font-size:0.68rem; font-family:'IBM Plex Mono',monospace; text-transform:uppercase; cursor:pointer;}
 .copy-btn:hover{background:#141310; color:#fff;}
 .checkout-bar{position:fixed; left:12px; right:12px; bottom:max(12px,env(safe-area-inset-bottom)); z-index:60; display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--accent); color:var(--accent-ink); padding:14px 18px; text-decoration:none; font-family:'IBM Plex Mono',monospace; font-size:0.82rem; box-shadow:0 8px 28px rgba(0,0,0,0.5);}

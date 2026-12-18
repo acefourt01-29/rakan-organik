@@ -1,3 +1,4 @@
+  const NEXT_UP_MAX = 5;
   const menuOpen = document.getElementById('menuOpen');
   const menuClose = document.getElementById('menuClose');
   const mobileNav = document.getElementById('mobileNav');
@@ -122,42 +123,131 @@
   (function renderActivities() {
     const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     const monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'short' });
+    const monthYearFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
     const weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
     const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    const list = ACTIVITIES.filter(a => toDate(a.end) >= today).sort((a, b) => toDate(a.start) - toDate(b.start));
+    const list = ACTIVITIES.map((activity, index) => {
+      const startDate = toDate(activity.month ? `${activity.month}-01` : activity.start);
+      const endDate = activity.month ? new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0) : toDate(activity.end);
+      return { ...activity, startDate, endDate, cardId: `activity-${index}` };
+    }).filter(activity => activity.endDate >= today).sort((first, second) => first.startDate - second.startDate);
     const box = document.getElementById('activityList');
-    const nu = document.getElementById('nextUp');
-    if (list.length && nu) {
-      const n = list[0], days = Math.round((toDate(n.start) - today) / 86400000);
-      nu.innerHTML = `<b>Next up</b> ${esc(n.name)} · ${dateFormat.format(toDate(n.start))}${days > 0 ? ' · ' + days + (days === 1 ? ' day' : ' days') + ' to go' : ''}`;
-      nu.hidden = false;
-    }
     if (!list.length) {
       box.innerHTML = '<div class="trip-card"><span class="tag mono">Upcoming</span><h3>Nothing Scheduled Yet</h3><p class="desc">Follow ROC on Instagram and TikTok for the next activity announcement.</p></div>';
       return;
     }
     box.innerHTML = list.map(a => {
-      const s = toDate(a.start), e = toDate(a.end), range = a.start !== a.end;
-      const date = range ? dateFormat.formatRange(s, e) : dateFormat.format(s);
-      const weekday = range ? `${weekdayFormat.format(s)} – ${weekdayFormat.format(e)}` : weekdayFormat.format(s);
-      return `<div class="trip-card">
+      const { startDate, endDate } = a;
+      const range = !a.month && a.start !== a.end;
+      const date = range ? dateFormat.formatRange(startDate, endDate) : dateFormat.format(startDate);
+      const weekday = range ? `${weekdayFormat.format(startDate)} – ${weekdayFormat.format(endDate)}` : weekdayFormat.format(startDate);
+      const dayBadge = a.month ? 'TBC' : range ? `${startDate.getDate()}–${endDate.getDate()}` : startDate.getDate();
+      return `<div class="trip-card" id="${a.cardId}" tabindex="-1">
         <div class="trip-head">
-          <div class="date-block"><span class="d">${range ? s.getDate() + '–' + e.getDate() : s.getDate()}</span><span class="m">${monthFormat.format(s)}</span></div>
+          <div class="date-block"><span class="d">${dayBadge}</span><span class="m">${monthFormat.format(startDate)}</span></div>
           <div><span class="tag mono">${esc(a.tag)}</span><h3>${esc(a.name)}</h3></div>
         </div>
         <div class="hud">
-          <div class="cell"><span class="k">Date</span><span class="v">${date} (${weekday})</span></div>
+          <div class="cell"><span class="k">Date</span><span class="v">${a.month ? `TBC (${monthYearFormat.format(startDate)})` : `${date} (${weekday})`}</span></div>
+          ${a.location ? `<div class="cell"><span class="k">Location</span><span class="v">${esc(a.location)}</span></div>` : ''}
           ${a.time ? `<div class="cell"><span class="k">Time</span><span class="v">${esc(a.time)}</span></div>` : ''}
+          ${a.flagOff ? `<div class="cell"><span class="k">Flag-off</span><span class="v">${esc(a.flagOff)}</span></div>` : ''}
           <div class="cell"><span class="k">Status</span><span class="v">${esc(a.status || 'Upcoming')}</span></div>
-          ${a.distance ? `<div class="cell"><span class="k">Distance</span><span class="v">${esc(a.distance)}</span></div>` : ''}
+          ${a.distance ? `<div class="cell"><span class="k">${esc(a.distanceLabel || 'Distance')}</span><span class="v">${esc(a.distance)}</span></div>` : ''}
           ${a.format ? `<div class="cell"><span class="k">Format</span><span class="v">${esc(a.format)}</span></div>` : ''}
+          ${a.details ? `<div class="cell"><span class="k">Details</span><span class="v">${esc(a.details)}</span></div>` : ''}
         </div>
-        <p class="desc">${esc(a.desc)}</p>
-        <a class="trip-cta" href="https://wa.me/${ROC_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi ROC, I want to ask about ' + a.name)}" target="_blank" rel="noopener">Ask on WhatsApp</a>
+        ${a.desc ? `<p class="desc">${esc(a.desc)}</p>` : ''}
+        ${a.recommendedItems ? `<p class="desc"><strong class="trip-detail-label">Recommended items:</strong> ${esc(a.recommendedItems)}</p>` : ''}
+        ${a.pickup ? `<p class="desc">${esc(a.pickup)}</p>` : ''}
+        <div class="trip-actions">
+          ${a.mapUrl ? `<a class="trip-cta trip-map" href="${esc(a.mapUrl)}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11s-8-6-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            ${esc(a.mapLabel || 'Open in Google Maps')}
+          </a>` : ''}
+          <a class="trip-cta" href="https://wa.me/${ROC_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi ROC, I want to ask about ' + a.name)}" target="_blank" rel="noopener">Ask on WhatsApp</a>
+        </div>
       </div>`;
     }).join('');
+    renderNextUp(list, today, dateFormat, monthYearFormat);
   })();
+
+  function renderNextUp(activities, today, dateFormat, monthYearFormat) {
+    const year = today.getFullYear(), month = today.getMonth();
+    const nextMonth = new Date(year, month + 1, 1);
+    const current = activities.filter(activity => activity.startDate < nextMonth);
+    const daysLeft = new Date(year, month + 1, 0).getDate() - today.getDate();
+    const cutoff = new Date(year, month + 2, 1);
+    const items = (daysLeft <= 7 || current.length < 3
+      ? activities.filter(activity => activity.startDate < cutoff) : current).slice(0, NEXT_UP_MAX);
+    if (!items.length) return;
+
+    const strip = document.getElementById('nextUp');
+    const link = strip.querySelector('.next-up-link');
+    const controls = strip.querySelector('.next-up-controls');
+    const count = controls.querySelector('.next-up-count');
+    const announcement = strip.querySelector('.next-up-announcement');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0, timer, resumeAt = 0, hovered = false, focused = false;
+
+    function show(nextIndex, manual = false) {
+      index = (nextIndex + items.length) % items.length;
+      const activity = items[index];
+      const days = Math.round((activity.startDate - today) / 86400000);
+      const when = activity.month ? `${monthYearFormat.format(activity.startDate)} (day TBC)`
+        : `${dateFormat.format(activity.startDate)} · ${days <= 0 ? 'Today' : `${days} ${days === 1 ? 'day' : 'days'} to go`}`;
+
+      link.querySelector('.next-up-leaving')?.remove();
+      const previous = link.firstElementChild;
+      const animate = previous && !motion.matches;
+      if (animate) {
+        previous.setAttribute('aria-hidden', 'true');
+        previous.className = 'next-up-item next-up-leaving';
+        previous.addEventListener('animationend', () => previous.remove(), { once: true });
+      } else {
+        previous?.remove();
+      }
+      link.href = `#${activity.cardId}`;
+      link.insertAdjacentHTML('beforeend', `<span class="next-up-item${animate ? ' next-up-entering' : ''}">
+        <b>Next up</b> <span class="next-up-name">${esc(activity.name)}</span> <span class="next-up-when">· ${when}</span>
+      </span>`);
+      count.textContent = `${index + 1}/${items.length}`;
+      // Keep automatic updates out of the live region.
+      if (manual) announcement.textContent = `${index + 1} of ${items.length}: ${activity.name} · ${when}`;
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (hovered || focused || motion.matches) return;
+      timer = setTimeout(() => {
+        show(index + 1);
+        schedule();
+      }, Math.max(5000, resumeAt - Date.now()));
+    }
+
+    show(0);
+    strip.hidden = false;
+    if (items.length === 1) return;
+    controls.hidden = false;
+    controls.querySelectorAll('button').forEach((button, direction) => button.addEventListener('click', () => {
+      resumeAt = Date.now() + 10000;
+      show(index + (direction === 0 ? -1 : 1), true);
+      schedule();
+    }));
+    strip.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') { hovered = true; schedule(); }
+    });
+    strip.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch') { hovered = false; schedule(); }
+    });
+    strip.addEventListener('focusin', () => { focused = true; schedule(); });
+    strip.addEventListener('focusout', event => {
+      if (!strip.contains(event.relatedTarget)) { focused = false; schedule(); }
+    });
+    motion.addEventListener('change', schedule);
+    schedule();
+  }
 
   let toastTimer;
   function showToast(msg) {
