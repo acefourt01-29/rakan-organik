@@ -130,13 +130,82 @@
 
   /* =====================================================
      ACTIVITIES — start and end dates use YYYY-MM-DD.
-     Status, time, distance, and format are optional.
-     Activities are hidden after their end date.
+     Use month (YYYY-MM) instead of start and end when the day is TBC.
+     Activities are hidden after their end date or month.
      ===================================================== */
   const ACTIVITIES = [
     { tag: "Nov 2026", name: "UiTM Ultra Simulation", start: "2026-11-29", end: "2026-11-29", time: "7:30 AM", distance: "Runner’s choice", desc: "Join ROC for a UiTM Ultra simulation. Choose a distance that suits you. Contact us on WhatsApp for details and availability." },
     { tag: "Dec 2026", name: "Bukit Dinding via Tarmac", start: "2026-12-06", end: "2026-12-06", format: "3–5 loops", desc: "Choose how many of the 3–5 loops to complete based on your ability." },
-    { tag: "Dec 2026", name: "Long Run Putrajaya (Welcoming 2027)", start: "2026-12-26", end: "2026-12-26", time: "To be announced", distance: "20.27 km", desc: "Welcome 2027 with a long run in Putrajaya with ROC. Follow us for the start time." },
-    { tag: "Jan 2027", name: "Map Kucing Putrajaya", start: "2027-01-03", end: "2027-01-03", time: "Parking 8:30 PM · Flag-off 9:00 PM", distance: "5 km", desc: "Join ROC for a night run. We recommend bringing a blinking safety light and a soft flask." },
-    { tag: "Jan 2027", name: "UiTM Ultra Vol. 9", start: "2027-01-08", end: "2027-01-10", desc: "Join us for UiTM Ultra Vol. 9. Contact us on WhatsApp for details." }
+    {
+      tag: "Dec 2026",
+      name: "10KM Dataran Putrajaya",
+      start: "2026-12-26",
+      end: "2026-12-26",
+      time: "8:15 PM (Parking)",
+      flagOff: "8:30 PM",
+      distance: "10 km",
+      desc: "Those who are up for it can run up to 15 km.",
+      recommendedItems: "Blinker and soft flask.",
+      pickup: "ROC × UiTM Ultra jersey collection will be held after the running session.",
+      mapUrl: "https://maps.app.goo.gl/aoPDKB8V1vBDvh5J9?g_st=iw",
+      mapLabel: "Parking on Google Maps"
+    },
+    {
+      tag: "Jan 2027",
+      name: "Map Kucing Putrajaya",
+      start: "2027-01-03",
+      end: "2027-01-03",
+      time: "8:30 PM (Parking)",
+      flagOff: "9:00 PM",
+      distance: "5 km",
+      desc: "Join ROC for a night run.",
+      recommendedItems: "Blinker and soft flask.",
+      mapUrl: "https://maps.app.goo.gl/aoPDKB8V1vBDvh5J9?g_st=iw",
+      mapLabel: "Parking on Google Maps"
+    },
+    {
+      tag: "Jan 2027",
+      name: "UiTM Ultra Vol. 9",
+      start: "2027-01-08",
+      end: "2027-01-10",
+      desc: "Join us for UiTM Ultra Vol. 9. Contact us on WhatsApp for details.",
+      mapUrl: "https://maps.app.goo.gl/Pjk17HXpko2oreyo8",
+      mapLabel: "Stadium UiTM on Google Maps"
+    },
+    {
+      tag: "Jan 2027",
+      name: "Map Parrot B. Gasing (ROC x Vertex Chaser)",
+      start: "2027-01-24",
+      end: "2027-01-24",
+      location: "TBC",
+      distance: "TBC",
+      time: "TBC"
+    },
+    {
+      tag: "Jan 2027",
+      name: "Dinding Fullcolor",
+      start: "2027-01-31",
+      end: "2027-01-31",
+      location: "Bukit Dinding Entrance",
+      distance: "TBC",
+      time: "TBC",
+      mapUrl: "https://maps.app.goo.gl/E37MA89UXWSepTVW6"
+    },
+    {
+      tag: "May 2027",
+      name: "Terengganu Marathon",
+      start: "2027-05-01",
+      end: "2027-05-01",
+      location: "Terengganu",
+      distanceLabel: "Category / Distance",
+      distance: "TBC"
+    },
+    {
+      tag: "Aug 2027",
+      name: "The Magnificent Baling 100",
+      month: "2027-08",
+      location: "Balik Pulau (TBC)",
+      distance: "100 km",
+      details: "TBC"
+    }
   ];

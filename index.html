@@ -54,7 +54,15 @@
         <a href="#merch" class="btn-primary">Browse Merch</a>
         <a href="#aktiviti" class="btn-secondary">Upcoming Activities</a>
       </div>
-      <a href="#aktiviti" class="next-up mono" id="nextUp" hidden></a>
+      <div class="next-up mono" id="nextUp" hidden>
+        <a class="next-up-link" href="#aktiviti"></a>
+        <div class="next-up-controls" hidden>
+          <span class="next-up-count" aria-hidden="true"></span>
+          <button type="button" aria-label="Previous activity">▲</button>
+          <button type="button" aria-label="Next activity">▼</button>
+        </div>
+        <span class="next-up-announcement" aria-live="polite" aria-atomic="true"></span>
+      </div>
     </div>
   </div>
 </section>
